@@ -19,9 +19,9 @@
 
         <!-- Page-specific styles for the résumé section -->
         <style>
-            /* Darken the header photo slightly so the white name stays readable */
+            /* Wasatch Mountains header, darkened so the white name stays readable */
             .masthead {
-                background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url("assets/img/Dennys1.webp") center / cover no-repeat;
+                background: linear-gradient(rgba(10, 20, 30, 0.5), rgba(10, 20, 30, 0.5)), url("https://commons.wikimedia.org/wiki/Special:FilePath/Wasatch_(Provo_Canyon_-_Loafer_Mtn)_4679_panorama.jpg?width=2400") center 40% / cover no-repeat;
             }
             .masthead h1, .masthead h3 { color: #fff; }
 
@@ -41,7 +41,7 @@
                 padding-bottom: 0.5rem;
                 margin-bottom: 1.5rem;
             }
-            .resume-card h3 i { color: #1d809f; margin-right: 0.5rem; }
+            .resume-card h3 i, .resume-card h3 svg { color: #1d809f; margin-right: 0.6rem; }
             .resume-item { margin-bottom: 1.5rem; }
             .resume-item:last-child { margin-bottom: 0; }
             .resume-item h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.15rem; }
@@ -60,6 +60,18 @@
                 font-size: 0.9rem;
             }
             .skill-badge.alt { background: #e9f4f7; color: #1d809f; }
+
+            /* Contact line under the résumé heading */
+            .resume-contact { color: #495057; font-size: 1.05rem; }
+            .resume-contact a { color: #1d809f; text-decoration: none; font-weight: 600; }
+            .resume-contact span { margin: 0 0.6rem; color: #adb5bd; }
+
+            /* Keep both project previews the same height */
+            .portfolio-item img { width: 100%; height: 340px; object-fit: cover; object-position: top; }
+            .portfolio-item .caption { background: linear-gradient(rgba(15, 20, 28, 0.35), rgba(15, 20, 28, 0.8)) !important; }
+
+            .photo-credit { font-size: 0.75rem; color: #6c757d; }
+            .photo-credit a { color: #6c757d; }
         </style>
     </head>
     <body id="page-top">
@@ -107,7 +119,10 @@
             <div class="container px-4 px-lg-5">
                 <div class="content-section-heading text-center">
                     <h3 class="text-secondary mb-0">Résumé</h3>
-                    <h2 class="mb-5">Experience &amp; Qualifications</h2>
+                    <h2 class="mb-3">Experience &amp; Qualifications</h2>
+                    <p class="resume-contact mb-5">
+                        <a href="mailto:bbel5950@byu.edu">bbel5950@byu.edu</a><span>|</span><a href="https://www.linkedin.com/in/brandonbell323" target="_blank" rel="noopener">linkedin.com/in/brandonbell323</a><span>|</span>Provo, UT
+                    </p>
                 </div>
 
                 <div class="row gx-4 gx-lg-5 gy-4">
@@ -118,7 +133,7 @@
 
                             <div class="resume-item">
                                 <h4>Brigham Young University</h4>
-                                <div class="resume-meta">Marriott School of Business &middot; Provo, UT</div>
+                                <div class="resume-meta">Marriott School of Business &middot; Provo, UT &middot; 2026 &ndash; Present</div>
                                 <ul>
                                     <li>B.S. in Business Strategy (Strategic Management), in progress</li>
                                     <li>Planning to pursue BYU's joint JD/MBA program</li>
@@ -128,7 +143,7 @@
 
                             <div class="resume-item">
                                 <h4>University of Utah</h4>
-                                <div class="resume-meta">Salt Lake City, UT</div>
+                                <div class="resume-meta">Salt Lake City, UT &middot; 2023 &ndash; 2025</div>
                                 <ul>
                                     <li>Completed general and business coursework before transferring to BYU</li>
                                 </ul>
@@ -142,8 +157,8 @@
                             <h3><i class="fas fa-briefcase"></i>Professional Experience</h3>
 
                             <div class="resume-item">
-                                <h4>Operations &amp; Growth</h4>
-                                <div class="resume-meta">Padel Den &middot; Utah</div>
+                                <h4>Front Desk &amp; Operations Coordinator</h4>
+                                <div class="resume-meta">Padel Den &middot; Utah &middot; Aug 2026 &ndash; Present</div>
                                 <ul>
                                     <li>Help launch and scale operations at a newly opened padel facility</li>
                                     <li>Support growth initiatives in membership, programming, and customer experience</li>
@@ -152,7 +167,7 @@
 
                             <div class="resume-item">
                                 <h4>Pickleball Coach &amp; Staff</h4>
-                                <div class="resume-meta">The Sandy Picklr &middot; Sandy, UT</div>
+                                <div class="resume-meta">The Sandy Picklr &middot; Sandy, UT &middot; 2023 &ndash; Jun 2026</div>
                                 <ul>
                                     <li>Designed and coached a beginner pickleball camp for youth players in 90-minute sessions</li>
                                     <li>Built simple, repeatable drill plans that worked with minimal equipment</li>
@@ -161,7 +176,7 @@
 
                             <div class="resume-item">
                                 <h4>Operations Lead</h4>
-                                <div class="resume-meta">Youth Centers &middot; Utah</div>
+                                <div class="resume-meta">The Policy Project &middot; Utah &middot; Sep 2024 &ndash; Jan 2025</div>
                                 <ul>
                                     <li>Standardized daily operations and procedures across youth centers</li>
                                     <li>Coached and mentored young athletes</li>
@@ -210,6 +225,7 @@
 
                             <div class="resume-item">
                                 <h4>Seal of Biliteracy, Mandarin Chinese</h4>
+                                <div class="resume-meta">Awarded Jun 2021</div>
                                 <ul>
                                     <li>Recognized for proficiency in reading, writing, speaking, and listening in Mandarin Chinese and English</li>
                                 </ul>
@@ -250,7 +266,7 @@
                                     <p class="mb-0">A hand-coded page built with custom HTML and CSS, no frameworks.</p>
                                 </div>
                             </div>
-                            <img class="img-fluid" src="assets/img/portfolio-4.jpg" alt="Workspace with design tools, representing the hand-coded page" />
+                            <img class="img-fluid" src="assets/img/dirt-bike.svg" alt="Illustration of a dirt bike rider at sunset from the Trail Notes page" />
                         </a>
                     </div>
                     <div class="col-lg-6">
@@ -261,7 +277,7 @@
                                     <p class="mb-0">An interactive single-page game built with HTML, CSS, and JavaScript.</p>
                                 </div>
                             </div>
-                            <img class="img-fluid" src="assets/img/portfolio-1.jpg" alt="Desk items on a blue backdrop, representing the web app" />
+                            <img class="img-fluid" src="assets/img/game-preview.jpg" alt="Preview of the Ridgeline Trials dirt bike game" />
                         </a>
                     </div>
                 </div>
@@ -281,13 +297,17 @@
                         <a class="social-link rounded-circle text-white mr-3" href="https://www.linkedin.com/in/brandonbell323" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="icon-social-linkedin"></i></a>
                     </li>
                     <li class="list-inline-item">
+                        <a class="social-link rounded-circle text-white mr-3" href="mailto:bbel5950@byu.edu" aria-label="Email"><i class="icon-envelope"></i></a>
+                    </li>
+                    <li class="list-inline-item">
                         <a class="social-link rounded-circle text-white mr-3" href="scratch.html" aria-label="From-scratch page"><i class="icon-doc"></i></a>
                     </li>
                     <li class="list-inline-item">
                         <a class="social-link rounded-circle text-white" href="app.html" aria-label="Web app"><i class="icon-game-controller"></i></a>
                     </li>
                 </ul>
-                <p class="text-muted small mb-0">Copyright &copy; Brandon Bell 2026</p>
+                <p class="text-muted small mb-1">Copyright &copy; Brandon Bell 2026</p>
+                <p class="photo-credit mb-0">Header photo: Wasatch Mountains by <a href="https://commons.wikimedia.org/wiki/File:Wasatch_(Provo_Canyon_-_Loafer_Mtn)_4679_panorama.jpg" target="_blank" rel="noopener">Chris Light</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons</p>
             </div>
         </footer>
 
