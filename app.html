@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ridgeline Trials | Brandon Bell</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        /* =========================================================
+           Ridgeline Trials - single-file web app
+           HTML + CSS + JavaScript in one file, no frameworks.
+           ========================================================= */
+        :root {
+            --bg: #10151c;
+            --panel: #1a222d;
+            --panel-2: #222c39;
+            --text: #eef2f6;
+            --muted: #94a3b8;
+            --accent: #f59e0b;   /* amber */
+            --accent-2: #38bdf8; /* sky blue */
+            --good: #22c55e;
+            --bad: #ef4444;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* ---------- Top bar ---------- */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.25rem;
+            background: var(--panel);
+            border-bottom: 1px solid #2b3646;
+        }
+        .brand {
+            font-family: "Rajdhani", sans-serif;
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: 0.04em;
+        }
+        .brand span { color: var(--accent); }
+        .nav a {
+            color: var(--muted);
+            text-decoration: none;
+            margin-left: 1.25rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .nav a:hover { color: var(--text); }
+
+        /* ---------- Game area ---------- */
+        .stage {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: #0b1220;
+        }
+        canvas { display: block; width: 100%; height: 100%; }
+
+        /* ---------- HUD ---------- */
+        .hud {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .hud-item {
+            background: rgba(16, 21, 28, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 6px 12px;
+            min-width: 92px;
+        }
+        .hud-item small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .hud-item b {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 1.35rem;
+        }
+        .hud-spacer { flex: 1; }
+        .progress {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress > div { height: 100%; width: 0; background: var(--accent); }
+
+        /* ---------- Overlay screens ---------- */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(8, 12, 18, 0.72);
+            backdrop-filter: blur(3px);
+        }
+        .overlay.hidden { display: none; }
+        .card {
+            background: var(--panel);
+            border: 1px solid #2b3646;
+            border-radius: 16px;
+            padding: 2rem 2.25rem;
+            width: min(92%, 520px);
+            text-align: center;
+        }
+        .card h1, .card h2 {
+            font-family: "Rajdhani", sans-serif;
+            margin: 0 0 0.25rem;
+            letter-spacing: 0.03em;
+        }
+        .card h1 { font-size: 2.6rem; }
+        .card h1 span { color: var(--accent); }
+        .card p { color: var(--muted); margin: 0.4rem 0 1.25rem; }
+        .levels { display: grid; gap: 10px; margin-bottom: 1.25rem; }
+        .level-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: var(--panel-2);
+            color: var(--text);
+            font: inherit;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .level-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+        .level-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .level-btn .name { font-weight: 600; }
+        .level-btn .meta { color: var(--muted); font-size: 0.85rem; }
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.4rem;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent);
+            color: #1a1205;
+            font: 700 1rem "Inter", sans-serif;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+        .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid #334155; }
+        .stats { display: flex; justify-content: center; gap: 1.5rem; margin: 1rem 0 1.25rem; }
+        .stats div small { display: block; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+        .stats div b { font-family: "Rajdhani", sans-serif; font-size: 1.8rem; }
+        .medal { font-size: 2.6rem; line-height: 1; }
+        .new-best { color: var(--good); font-weight: 700; }
+
+        /* ---------- Controls help + touch buttons ---------- */
+        .help {
+            max-width: 1100px;
+            margin: 0 auto 1.5rem;
+            padding: 0 1.25rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
+            justify-content: center;
+        }
+        kbd {
+            background: var(--panel-2);
+            border: 1px solid #334155;
+            border-bottom-width: 3px;
+            border-radius: 6px;
+            padding: 1px 7px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+        .pedal {
+            position: absolute;
+            bottom: 28px;
+            width: 120px;
+            height: 120px;
+            border-radius: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: rgba(16, 21, 28, 0.55);
+            color: #fff;
+            font: 700 1rem "Rajdhani", sans-serif;
+            letter-spacing: 0.1em;
+            touch-action: none;
+            cursor: pointer;
+            transition: transform 0.05s, background 0.1s;
+        }
+        .pedal.brake { left: 24px; }
+        .pedal.gas { right: 24px; }
+        .pedal.on { background: rgba(245, 158, 11, 0.7); transform: scale(0.95); }
+        .pedal .icon { display: block; font-size: 2rem; line-height: 1; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <!-- ===================== Game stage ===================== -->
+    <main>
+        <div class="stage" id="stage">
+            <canvas id="game"></canvas>
+
+            <!-- Heads-up display -->
+            <div class="hud">
+                <div class="hud-item"><small>Track</small><b id="hudLevel">1</b></div>
+                <div class="hud-item"><small>Time</small><b id="hudTime">0.00</b></div>
+                <div class="hud-item"><small>Faults</small><b id="hudFaults">0</b></div>
+                <div class="hud-spacer"></div>
+                <div class="hud-item"><small>Best</small><b id="hudBest">--</b></div>
+            </div>
+            <div class="progress"><div id="progressBar"></div></div>
+
+            <!-- Pedals: hold to use (mouse or touch). Keyboard works too. -->
+            <button class="pedal brake" data-key="brake" aria-label="Brake"><span class="icon">&#9664;</span>BRAKE</button>
+            <button class="pedal gas" data-key="gas" aria-label="Gas"><span class="icon">&#9654;</span>GAS</button>
+
+            <!-- Results screen -->
+            <div class="overlay hidden" id="results">
+                <div class="card">
+                    <div class="medal" id="resMedal">&#127942;</div>
+                    <h2 id="resTitle">Track Complete</h2>
+                    <div class="stats">
+                        <div><small>Time</small><b id="resTime">0.00</b></div>
+                        <div><small>Faults</small><b id="resFaults">0</b></div>
+                        <div><small>Score</small><b id="resScore">0</b></div>
+                    </div>
+                    <p id="resNote"></p>
+                    <button class="btn" id="btnNext">Next Track</button>
+                    <button class="btn secondary" id="btnRetry">Retry</button>
+                </div>
+            </div>
+
+            <!-- Pause screen -->
+            <div class="overlay hidden" id="pause">
+                <div class="card">
+                    <h2>Paused</h2>
+                    <button class="btn" id="btnResume">Resume</button>
+                    <button class="btn secondary" id="btnPauseRestart">Restart Track</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+    <script>
+    /* =========================================================
+       1. TRACK DEFINITIONS
+       Each track is a list of building commands that turn into
+       a ground polyline. y grows downward (canvas coordinates).
+       ========================================================= */
+    const TRACKS = [
+        {
+            name: "Foothill Warmup",
+            desc: "Rollers and gentle climbs",
+            par: 9,
+            cmds: [
+                ["flat", 260], ["slope", 160, -50], ["flat", 120], ["slope", 160, 50],
+                ["bumps", 4, 130, 14], ["flat", 120], ["cp"],
+                ["slope", 220, -90], ["flat", 80], ["slope", 120, 40], ["flat", 60], ["slope", 140, 50],
+                ["log", 70, 26], ["flat", 140], ["log", 70, 30], ["flat", 160],
+                ["slope", 200, -70], ["slope", 200, 70], ["flat", 300]
+            ]
+        },
+        {
+            name: "Log Garden",
+            desc: "Humps, climbs, and a big drop",
+            par: 18,
+            cmds: [
+                ["flat", 240], ["log", 80, 34], ["flat", 100], ["log", 80, 40], ["flat", 120],
+                ["step", 36], ["flat", 140], ["step", 40], ["flat", 160], ["cp"],
+                ["slope", 120, 30], ["flat", 60], ["drop", 90], ["flat", 220],
+                ["bumps", 6, 70, 26], ["flat", 100], ["cp"],
+                ["slope", 260, -120], ["flat", 100], ["log", 90, 44], ["flat", 120],
+                ["slope", 240, 120], ["flat", 320]
+            ]
+        },
+        {
+            name: "Ridgeline Summit",
+            desc: "Steep climbs and big air",
+            par: 17,
+            cmds: [
+                ["flat", 220], ["slope", 220, -70], ["flat", 100], ["step", 34], ["flat", 140], ["step", 38], ["flat", 140], ["cp"],
+                ["slope", 160, 60], ["drop", 70], ["flat", 160], ["bumps", 5, 80, 30], ["flat", 120],
+                ["slope", 340, -150], ["flat", 120], ["cp"],
+                ["log", 90, 40], ["flat", 100], ["step", 42], ["flat", 160], ["slope", 140, 40],
+                ["drop", 110], ["flat", 200], ["cp"],
+                ["slope", 220, -110], ["flat", 60], ["slope", 120, -60], ["flat", 140],
+                ["slope", 320, 180], ["flat", 340]
+            ]
+        }
+    ];
+
+    /* Turn track commands into ground points, checkpoints, and a finish line. */
+    function buildTrack(def) {
+        let x = 0, y = 500;
+        const pts = [[-400, -2000], [-400, y], [x, y]];   // wall behind the start
+        const checkpoints = [0];
+        const push = () => pts.push([x, y]);
+        for (const c of def.cmds) {
+            switch (c[0]) {
+                case "flat":  x += c[1]; push(); break;
+                case "slope": x += c[1]; y += c[2]; push(); break;
+                case "step":  x += c[1] * 2.2; y -= c[1]; push(); x += 10; push(); break; // short steep climb
+                case "drop":  x += 4; push(); y += c[1]; push(); break;           // ledge down
+                case "log": {                                                      // rounded hump
+                    const h = c[2], w = Math.max(c[1], h * 4.2), x0 = x;
+                    for (let i = 1; i <= 12; i++) {
+                        const t = i / 12;
+                        pts.push([x0 + w * t, y - (1 - Math.cos(t * Math.PI * 2)) / 2 * h]);
+                    }
+                    x = x0 + w; break;
+                }
+                case "bumps": {
+                    const n = c[1], h = c[3], w = Math.max(c[2], h * 4.2);
+                    for (let k = 0; k < n; k++) {
+                        const x0 = x;
+                        for (let i = 1; i <= 10; i++) {
+                            const t = i / 10;
+                            pts.push([x0 + w * t, y - (1 - Math.cos(t * Math.PI * 2)) / 2 * h]);
+                        }
+                        x = x0 + w;
+                    }
+                    break;
+                }
+                case "cp": checkpoints.push(x); break;
+            }
+        }
+        const finishX = x - 160;
+        pts.push([x + 400, y], [x + 400, -2000]);           // wall after the finish
+        // Pre-compute segments for collision checks
+        const segs = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+            const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+            segs.push({ ax, ay, bx, by, minX: Math.min(ax, bx), maxX: Math.max(ax, bx) });
+        }
+        return { pts, segs, checkpoints, finishX, lowY: Math.max(...pts.map(p => p[1])) };
+    }
+
+    /* Ground height at x (used to place the bike at checkpoints). */
+    function groundAt(track, x) {
+        let best = Infinity;
+        for (const s of track.segs) {
+            if (x >= s.minX && x <= s.maxX && s.maxX > s.minX) {
+                const t = (x - s.ax) / (s.bx - s.ax);
+                best = Math.min(best, s.ay + (s.by - s.ay) * t);
+            }
+        }
+        return best === Infinity ? 500 : best;
+    }
+
+    /* =========================================================
+       2. PHYSICS (Verlet integration)
+       The bike is 4 points: rear wheel, front wheel, seat/body,
+       and rider head, held together by distance constraints.
+       ========================================================= */
+    const SUB = 4;                 // physics sub-steps per frame (60 fps * 4)
+    const GRAVITY = 0.4 / (SUB * SUB);
+    const DRIVE = 0.09;            // throttle acceleration per sub-step
+    const MAX_SPEED = 2.4;         // max wheel speed per sub-step
+    const AIR_TILT = 0.035;        // how hard gas/brake rotate the bike in the air
+    const GROUND_TILT = 0.012;     // wheelie / nose-down push while on the ground
+    const AIR_SPIN_MAX = 0.014;    // max spin speed in the air (radians per sub-step)
+    const GROUND_SPIN_MAX = 0.008; // max wheelie speed on the ground
+    const REVERSE = 0.03;          // brake reverses slowly once stopped
+    const WHEEL_R = 15;
+
+    class Point {
+        constructor(x, y, r) { this.x = x; this.y = y; this.px = x; this.py = y; this.r = r; this.contact = null; }
+    }
+
+    function makeBike(x, groundY) {
+        const wy = groundY - WHEEL_R - 1;
+        const rear = new Point(x - 30, wy, WHEEL_R);
+        const front = new Point(x + 32, wy, WHEEL_R);
+        const body = new Point(x - 4, wy - 30, 7);
+        const head = new Point(x - 8, wy - 62, 9);
+        const pts = [rear, front, body, head];
+        const link = (a, b, k) => ({ a, b, len: Math.hypot(a.x - b.x, a.y - b.y), k });
+        const sticks = [
+            link(rear, front, 1), link(rear, body, 0.5), link(front, body, 0.5),
+            link(body, head, 1), link(rear, head, 1), link(front, head, 1)
+        ];
+        return { rear, front, body, head, pts, sticks, wheelAngle: 0, frontAngle: 0 };
+    }
+
+    /* Push a circle out of one segment. Returns the contact normal or null. */
+    function collideSeg(p, s) {
+        const dx = s.bx - s.ax, dy = s.by - s.ay;
+        const len2 = dx * dx + dy * dy;
+        let t = ((p.x - s.ax) * dx + (p.y - s.ay) * dy) / len2;
+        t = Math.max(0, Math.min(1, t));
+        const cx = s.ax + dx * t, cy = s.ay + dy * t;
+        let nx = p.x - cx, ny = p.y - cy;
+        const d = Math.hypot(nx, ny);
+        if (d >= p.r || d === 0) return null;
+        nx /= d; ny /= d;
+        const push = p.r - d;
+        p.x += nx * push; p.y += ny * push;
+        return { nx, ny };
+    }
+
+    /* =========================================================
+       3. GAME STATE
+       ========================================================= */
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const keys = { gas: false, brake: false };
+
+    let state = "menu";            // menu | playing | paused | crashed | finished
+    let levelIndex = 0, track, bike;
+    let time = 0, faults = 0, cpIndex = 0, crashTimer = 0;
+    let cam = { x: 0, y: 0 };
+
+    /* Best times and unlocks, saved in the browser if storage is available */
+    let save = { best: {}, unlocked: 1 };
+    try { save = JSON.parse(localStorage.getItem("ridgeline-trials")) || save; } catch (e) {}
+    function persist() { try { localStorage.setItem("ridgeline-trials", JSON.stringify(save)); } catch (e) {} }
+
+    function startLevel(i) {
+        levelIndex = i;
+        track = buildTrack(TRACKS[i]);
+        time = 0; faults = 0; cpIndex = 0;
+        spawnAt(0);
+        state = "playing";
+        showOverlay(null);
+        updateHud();
+    }
+
+    function spawnAt(x) {
+        bike = makeBike(x + 80, Math.min(groundAt(track, x + 50), groundAt(track, x + 112)));
+        cam.x = bike.body.x; cam.y = bike.body.y;
+    }
+
+    function crash() {
+        if (state !== "playing") return;
+        state = "crashed";
+        faults++;
+        crashTimer = 70;           // frames before respawn
+        updateHud();
+    }
+
+    function respawn() {
+        spawnAt(track.checkpoints[cpIndex]);
+        state = "playing";
+    }
+
+    function finish() {
+        state = "finished";
+        const def = TRACKS[levelIndex];
+        // Score: start at 10,000, lose points for time and faults
+        const score = Math.max(0, Math.round(10000 - time * 80 - faults * 500));
+        const prev = save.best[levelIndex];
+        const isBest = !prev || score > prev.score;
+        if (isBest) save.best[levelIndex] = { time, faults, score };
+        save.unlocked = Math.max(save.unlocked, Math.min(TRACKS.length, levelIndex + 2));
+        persist();
+
+        let medal = "\u{1F949}";                                     // bronze
+        if (time <= def.par && faults === 0) medal = "\u{1F947}";   // gold
+        else if (time <= def.par * 1.4 && faults <= 2) medal = "\u{1F948}"; // silver
+
+        el("resMedal").textContent = medal;
+        el("resTitle").textContent = def.name + " Complete";
+        el("resTime").textContent = time.toFixed(2);
+        el("resFaults").textContent = faults;
+        el("resScore").textContent = score.toLocaleString();
+        el("resNote").innerHTML = (isBest ? '<span class="new-best">New personal best!</span> ' : "") +
+            "Gold medal: under " + def.par + "s with zero faults.";
+        el("btnNext").textContent = levelIndex < TRACKS.length - 1 ? "Next Track" : "Play Again";
+        showOverlay("results");
+        updateHud();
+    }
+
+    /* =========================================================
+       4. SIMULATION STEP
+       ========================================================= */
+    function step() {
+        const b = bike;
+        // Bike's forward direction (rear wheel to front wheel)
+        let dx = b.front.x - b.rear.x, dy = b.front.y - b.rear.y;
+        const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
+        const nx = dy, ny = -dx;    // "up" relative to the bike
+
+        for (let s = 0; s < SUB; s++) {
+            // Integrate
+            for (const p of b.pts) {
+                const vx = (p.x - p.px) * 0.9995, vy = (p.y - p.py) * 0.9995;
+                p.px = p.x; p.py = p.y;
+                p.x += vx; p.y += vy + GRAVITY;
+            }
+
+            if (state === "playing") {
+                const rc = b.rear.contact, fc = b.front.contact;
+                const airborne = !rc && !fc;
+
+                // Gas: push the rear wheel along the ground it is touching
+                if (keys.gas && rc) {
+                    let tx = -rc.ny, ty = rc.nx;
+                    if (tx * dx + ty * dy < 0) { tx = -tx; ty = -ty; }
+                    const v = (b.rear.x - b.rear.px) * tx + (b.rear.y - b.rear.py) * ty;
+                    // Push the whole bike (not just the rear point) so gas accelerates
+                    // smoothly; the wheelie comes from the tilt control below.
+                    if (v < MAX_SPEED) for (const p of b.pts) { p.px -= tx * DRIVE * 0.25; p.py -= ty * DRIVE * 0.25; }
+                }
+                // Brake: once nearly stopped, reverse slowly (like Hill Climb Racing)
+                if (keys.brake && rc && !keys.gas) {
+                    let tx = -rc.ny, ty = rc.nx;
+                    if (tx * dx + ty * dy < 0) { tx = -tx; ty = -ty; }
+                    const v = (b.rear.x - b.rear.px) * tx + (b.rear.y - b.rear.py) * ty;
+                    if (v < 0.15 && v > -MAX_SPEED * 0.4) for (const p of b.pts) { p.px += tx * REVERSE * 0.25; p.py += ty * REVERSE * 0.25; }
+                }
+
+                // Tilt: gas rotates the nose up, brake rotates it down.
+                // In the air it spins the whole bike; on the ground it pivots
+                // around the grounded wheel (wheelies and nose-downs).
+                const tilt = (keys.gas ? 1 : 0) - (keys.brake ? 1 : 0);
+                // Current spin speed (positive = nose rotating up)
+                const spin = ((b.front.x - b.front.px - (b.rear.x - b.rear.px)) * nx +
+                              (b.front.y - b.front.py - (b.rear.y - b.rear.py)) * ny) / dl;
+                const cap = airborne ? AIR_SPIN_MAX : GROUND_SPIN_MAX;
+                if (tilt && spin * tilt < cap) {
+                    let fMove = 0, rMove = 0;
+                    if (airborne) { fMove = AIR_TILT * tilt; rMove = -AIR_TILT * tilt; }
+                    else if (rc && !fc) fMove = GROUND_TILT * tilt;              // wheelie balance
+                    else if (!rc && fc) rMove = -GROUND_TILT * tilt;             // stoppie balance
+                    else if (tilt < 0) fMove = GROUND_TILT * tilt;               // brake plants the front
+                    b.front.x += nx * fMove; b.front.y += ny * fMove;
+                    b.rear.x += nx * rMove;  b.rear.y += ny * rMove;
+                }
+            }
+
+            // Constraints (several passes keeps the frame stiff)
+            for (let it = 0; it < 3; it++) {
+                for (const k of b.sticks) {
+                    const ex = k.b.x - k.a.x, ey = k.b.y - k.a.y;
+                    const d = Math.hypot(ex, ey) || 0.0001;
+                    const diff = (d - k.len) / d * 0.5 * k.k;
+                    k.a.x += ex * diff; k.a.y += ey * diff;
+                    k.b.x -= ex * diff; k.b.y -= ey * diff;
+                }
+            }
+
+            // Ground collisions
+            for (const p of b.pts) {
+                p.contact = null;
+                let sx = 0, sy = 0;   // sum of contact normals (smooths out sharp dips)
+                for (const sg of track.segs) {
+                    if (p.x + p.r < sg.minX || p.x - p.r > sg.maxX) continue;
+                    const n = collideSeg(p, sg);
+                    if (!n) continue;
+                    sx += n.nx; sy += n.ny;
+                    const sl = Math.hypot(sx, sy) || 1;
+                    p.contact = { nx: sx / sl, ny: sy / sl };
+                    // Split velocity into normal and tangent parts
+                    let vx = p.x - p.px, vy = p.y - p.py;
+                    const vn = vx * n.nx + vy * n.ny;
+                    let tvx = vx - vn * n.nx, tvy = vy - vn * n.ny;
+                    const isWheel = p === b.rear || p === b.front;
+                    let fr = isWheel ? 0.999 : 0.9;
+                    if (isWheel && keys.brake && state === "playing") fr = 0.94;
+                    tvx *= fr; tvy *= fr;
+                    const nv = vn < 0 ? -vn * 0.12 : vn;  // small bounce
+                    p.px = p.x - (tvx + n.nx * nv);
+                    p.py = p.y - (tvy + n.ny * nv);
+                }
+            }
+
+            // Rider's head or seat hitting the ground means a crash
+            if (state === "playing" && (b.head.contact || b.body.contact)) crash();
+        }
+
+        // Spin the wheels for drawing
+        const rv = (b.rear.x - b.rear.px) * dx + (b.rear.y - b.rear.py) * dy;
+        const fv = (b.front.x - b.front.px) * dx + (b.front.y - b.front.py) * dy;
+        b.wheelAngle += (keys.gas && state === "playing" && !b.rear.contact ? 0.5 : rv * SUB / WHEEL_R);
+        b.frontAngle += fv * SUB / WHEEL_R;
+
+        if (state === "playing") {
+            time += 1 / 60;
+            // Checkpoints
+            while (cpIndex + 1 < track.checkpoints.length && b.rear.x > track.checkpoints[cpIndex + 1]) cpIndex++;
+            if (b.rear.x > track.finishX) finish();
+            if (b.body.y > track.lowY + 600) crash();
+        }
+    }
+
+    /* =========================================================
+       5. RENDERING
+       ========================================================= */
+    let W = 0, H = 0, scale = 1;
+    function resize() {
+        const r = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+        W = r.width; H = r.height;
+        scale = H / 560;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function drawBackground() {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, "#1e3a5f"); g.addColorStop(0.55, "#f2a65a"); g.addColorStop(1, "#f7c78a");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // Sun
+        ctx.fillStyle = "rgba(255, 236, 200, 0.9)";
+        ctx.beginPath(); ctx.arc(W * 0.78, H * 0.42, H * 0.08, 0, Math.PI * 2); ctx.fill();
+        // Two layers of parallax mountains
+        mountains(0.12, "#5b4a6b", H * 0.58, 220, 120);
+        mountains(0.25, "#3f3550", H * 0.68, 160, 90);
+    }
+    function mountains(par, color, base, w, h) {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.moveTo(0, H);
+        const off = (cam.x * par * scale) % (w * 2);
+        for (let x = -w * 2; x <= W + w * 2; x += w) {
+            const i = Math.floor((x + cam.x * par * scale) / w);
+            const peak = h * (0.6 + 0.4 * Math.abs(Math.sin(i * 12.9898)));
+            ctx.lineTo(x - off % w, base);
+            ctx.lineTo(x - off % w + w / 2, base - peak);
+        }
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    }
+
+    function worldToScreen() {
+        ctx.save();
+        ctx.translate(W * 0.38, H * 0.58);
+        ctx.scale(scale, scale);
+        ctx.translate(-cam.x, -cam.y);
+    }
+
+    function drawTrack() {
+        const p = track.pts;
+        // Dirt fill
+        ctx.fillStyle = "#3b2a1e";
+        ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+        for (const q of p) ctx.lineTo(q[0], q[1]);
+        ctx.lineTo(p[p.length - 1][0], track.lowY + 2000);
+        ctx.lineTo(p[0][0], track.lowY + 2000);
+        ctx.closePath(); ctx.fill();
+        // Top soil line
+        ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 8; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+        for (const q of p) ctx.lineTo(q[0], q[1]);
+        ctx.stroke();
+        ctx.strokeStyle = "#5d8a3a"; ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Checkpoint posts
+        track.checkpoints.forEach((x, i) => {
+            if (i === 0) return;
+            const gy = groundAt(track, x);
+            ctx.fillStyle = i <= cpIndex ? "#22c55e" : "#94a3b8";
+            ctx.fillRect(x - 2, gy - 60, 4, 60);
+            ctx.beginPath(); ctx.moveTo(x + 2, gy - 60); ctx.lineTo(x + 22, gy - 52); ctx.lineTo(x + 2, gy - 44); ctx.fill();
+        });
+
+        // Finish gate with checkered banner
+        const fx = track.finishX, fy = groundAt(track, fx);
+        ctx.fillStyle = "#e5e7eb";
+        ctx.fillRect(fx - 4, fy - 110, 6, 110);
+        ctx.fillRect(fx + 58, fy - 110, 6, 110);
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) {
+            ctx.fillStyle = (r + c) % 2 ? "#111" : "#fff";
+            ctx.fillRect(fx + 2 + c * 7, fy - 110 + r * 7, 7, 7);
+        }
+    }
+
+    function drawWheel(p, angle) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(angle);
+        ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+        // knobby tread
+        ctx.fillStyle = "#2a2a2a";
+        for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillRect(-2, -p.r - 2, 4, 4); }
+        ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(0, 0, p.r - 4, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+            ctx.rotate(Math.PI / 3);
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, p.r - 4); ctx.stroke();
+        }
+        ctx.fillStyle = "#d1d5db"; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    }
+
+    function drawBike() {
+        const b = bike;
+        let dx = b.front.x - b.rear.x, dy = b.front.y - b.rear.y;
+        const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
+        const nx = dy, ny = -dx;
+        const at = (along, up) => [b.rear.x + dx * along + nx * up, b.rear.y + dy * along + ny * up];
+
+        drawWheel(b.rear, b.wheelAngle);
+        drawWheel(b.front, b.frontAngle);
+
+        // Swingarm and fork
+        const pivot = at(24, 14), headTube = at(50, 34);
+        ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 4; ctx.lineCap = "round";
+        line([b.rear.x, b.rear.y], pivot);
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 4;
+        line([b.front.x, b.front.y], headTube);
+
+        // Frame, tank, and seat body work
+        ctx.fillStyle = "#f8fafc";
+        poly([at(8, 26), at(24, 14), at(42, 18), at(52, 34), at(40, 40), at(14, 36)]);
+        ctx.fillStyle = "#1e3a8a";
+        poly([at(26, 34), at(46, 38), at(52, 34), at(42, 20), at(30, 22)]);
+        ctx.fillStyle = "#111827";
+        poly([at(4, 34), at(34, 38), at(34, 42), at(6, 39)]);
+        // Engine block
+        ctx.fillStyle = "#4b5563";
+        poly([at(24, 14), at(38, 12), at(40, 24), at(26, 26)]);
+        // Front fender and number plate
+        ctx.fillStyle = "#f8fafc";
+        poly([at(56, 20), at(74, 22), at(70, 26), at(54, 25)]);
+        ctx.fillStyle = "#f59e0b";
+        poly([at(50, 34), at(58, 40), at(56, 46), at(48, 40)]);
+
+        // Rider
+        const hip = [b.body.x, b.body.y], head = [b.head.x, b.head.y];
+        const bars = at(50, 46), peg = at(26, 12);
+        const chest = [hip[0] + (head[0] - hip[0]) * 0.65, hip[1] + (head[1] - hip[1]) * 0.65];
+        const knee = [(hip[0] + bars[0]) / 2 + nx * -2, (hip[1] + bars[1]) / 2 + ny * -2 + 6];
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 7;
+        line(hip, knee); line(knee, peg);                     // leg
+        ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = 9;
+        line(hip, chest);                                     // torso (jersey)
+        ctx.lineWidth = 5;
+        line(chest, bars);                                    // arm
+        // Helmet with visor
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath(); ctx.arc(head[0], head[1], 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath(); ctx.arc(head[0], head[1], 9, -0.3, 0.9); ctx.lineTo(head[0], head[1]); ctx.fill();
+        ctx.fillStyle = "#111";
+        ctx.fillRect(head[0] + dx * 3 - 2, head[1] + dy * 3 - 2, 6, 4);
+    }
+    function line(a, b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    function poly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const p of pts) ctx.lineTo(p[0], p[1]); ctx.closePath(); ctx.fill(); }
+
+    function render() {
+        drawBackground();
+        if (!track) return;
+        worldToScreen();
+        drawTrack();
+        drawBike();
+        ctx.restore();
+
+        if (state === "crashed") {
+            ctx.fillStyle = "rgba(239, 68, 68, 0.18)"; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+            ctx.font = "700 " + Math.round(H * 0.08) + "px Rajdhani, sans-serif";
+            ctx.fillText("FAULT!", W / 2, H * 0.4);
+            ctx.font = "600 " + Math.round(H * 0.035) + "px Inter, sans-serif";
+            ctx.fillText("Back to the last checkpoint...", W / 2, H * 0.47);
+        }
+    }
+
+    /* =========================================================
+       6. HUD + OVERLAYS
+       ========================================================= */
+    const el = id => document.getElementById(id);
+    function updateHud() {
+        el("hudLevel").textContent = levelIndex + 1;
+        el("hudTime").textContent = time.toFixed(2);
+        el("hudFaults").textContent = faults;
+        const best = save.best[levelIndex];
+        el("hudBest").textContent = best ? best.time.toFixed(2) : "--";
+        if (track && bike) {
+            const pct = Math.max(0, Math.min(1, bike.rear.x / track.finishX));
+            el("progressBar").style.width = (pct * 100) + "%";
+        }
+    }
+    function showOverlay(id) {
+        ["results", "pause"].forEach(o => el(o).classList.toggle("hidden", o !== id));
+    }
+    el("btnNext").onclick = () => startLevel((levelIndex + 1) % TRACKS.length);
+    el("btnRetry").onclick = () => startLevel(levelIndex);
+    el("btnResume").onclick = () => { state = "playing"; showOverlay(null); };
+    el("btnPauseRestart").onclick = () => startLevel(levelIndex);
+
+    /* =========================================================
+       7. INPUT (keyboard + touch)
+       ========================================================= */
+    const KEYMAP = {
+        ArrowRight: "gas", KeyD: "gas", ArrowUp: "gas", KeyW: "gas",
+        ArrowLeft: "brake", KeyA: "brake", ArrowDown: "brake", KeyS: "brake"
+    };
+    window.addEventListener("keydown", e => {
+        if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); syncPedals(); }
+        if (e.code === "KeyR" && (state === "playing" || state === "crashed")) { faults++; respawn(); updateHud(); }
+        if (e.code === "KeyP" || e.code === "Escape") {
+            if (state === "playing") { state = "paused"; showOverlay("pause"); }
+            else if (state === "paused") { state = "playing"; showOverlay(null); }
+        }
+    });
+    window.addEventListener("keyup", e => { if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = false; syncPedals(); } });
+    function syncPedals() {
+        document.querySelectorAll(".pedal").forEach(b => b.classList.toggle("on", keys[b.dataset.key]));
+    }
+    document.querySelectorAll(".pedal").forEach(btn => {
+        const k = btn.dataset.key;
+        const on = e => { e.preventDefault(); keys[k] = true; btn.classList.add("on"); };
+        const off = e => { e.preventDefault(); keys[k] = false; btn.classList.remove("on"); };
+        btn.addEventListener("pointerdown", e => { btn.setPointerCapture(e.pointerId); on(e); });
+        btn.addEventListener("pointerup", off);
+        btn.addEventListener("pointercancel", off);
+    });
+
+    /* =========================================================
+       8. MAIN LOOP (fixed 60 Hz simulation)
+       ========================================================= */
+    let last = performance.now(), acc = 0;
+    function loop(now) {
+        acc += Math.min(0.1, (now - last) / 1000); last = now;
+        while (acc >= 1 / 60) {
+            acc -= 1 / 60;
+            if (track && (state === "playing" || state === "crashed" || state === "finished")) {
+                step();
+                if (state === "crashed" && --crashTimer <= 0) respawn();
+            }
+        }
+        if (bike) {
+            // Smooth camera that looks a little ahead of the bike
+            cam.x += (bike.body.x + 120 - cam.x) * 0.08;
+            cam.y += (bike.body.y - cam.y) * 0.06;
+        }
+        if (state === "playing") updateHud();
+        render();
+        requestAnimationFrame(loop);
+    }
+
+    resize();
+    startLevel(0);                   // straight into the game
+    requestAnimationFrame(loop);
+    </script>
+</body>
+</html>

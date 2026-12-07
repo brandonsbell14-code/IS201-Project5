@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- =========================================================
+     scratch.html
+     Built from a blank file: no Bootstrap classes or framework CSS.
+     All styling comes from scratch-style.css.
+     ========================================================= -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dirt Biking | Brandon Bell</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <!-- Custom stylesheet written from scratch -->
+    <link rel="stylesheet" href="scratch-style.css">
+</head>
+<body>
+
+    <!-- DIV 1: header and navigation -->
+    <div id="site-header">
+        <div class="logo">TRAIL <span>NOTES</span></div>
+        <nav>
+            <a href="index.html">&larr; Professional Site</a>
+            <a href="#bike">My Bike</a>
+            <a href="#skills">Trail Skills</a>
+            <a href="#data">Data</a>
+            <a href="app.html">Play the Game</a>
+        </nav>
+    </div>
+
+    <!-- DIV 2: hero banner with a background image -->
+    <div id="hero">
+        <h1>Dirt Biking</h1>
+        <p>Trail riding, single track, and the balance and throttle control that trials riding is all about.</p>
+        <a class="cta-button" href="app.html">Play Ridgeline Trials &rarr;</a>
+        <!-- On-page anchor link to a section further down the page -->
+        <a class="cta-button secondary" href="#skills">Jump to Trail Skills</a>
+    </div>
+
+    <!-- DIV 3: two-column layout -->
+    <div id="layout">
+
+        <!-- DIV 4: main content column -->
+        <div id="main-content">
+
+            <!-- About my bike, with a custom image -->
+            <div class="section-card" id="bike">
+                <h2>My Bike</h2>
+                <img class="feature-image" src="assets/img/dirt-bike.svg"
+                     alt="Illustration of an enduro dirt bike and rider on a dirt trail at sunset">
+                <p class="caption">A custom illustration I made for this page, inspired by my enduro bike.</p>
+                <p>
+                    I ride a 2024 Husqvarna TE 250, a two-stroke enduro bike built for tight, technical terrain.
+                    Most of my riding is trail and single track, where the goal is less about top speed and more
+                    about picking clean lines, keeping traction, and staying smooth over roots, rocks, and logs.
+                </p>
+            </div>
+
+            <!-- YouTube video -->
+            <div class="section-card">
+                <h2>Watch a Pro on the Trail</h2>
+                <p>
+                    Billy Bolt is one of the best hard enduro riders in the world. In this video from his channel,
+                    he rides steep, technical trails in Italy with Carson Brown and Mani Lettenbichler.
+                </p>
+                <div class="video-frame">
+                    <iframe src="https://www.youtube.com/embed/VO7NpqZFpFE"
+                            title="Hard enduro trail riding in Italy with Billy Bolt"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <!-- Target of the on-page anchor link; includes the nested lists -->
+            <div class="section-card" id="skills">
+                <h2>Trail Skills, Step by Step</h2>
+                <p>The basics I focus on when the trail gets technical:</p>
+
+                <!-- Ordered list with unordered lists nested inside -->
+                <ol class="steps">
+                    <li>Body position
+                        <ul>
+                            <li>Stand on the pegs with your knees slightly bent</li>
+                            <li>Keep your elbows up and grip the bike with your legs</li>
+                        </ul>
+                    </li>
+                    <li>Throttle and clutch control
+                        <ul>
+                            <li>Roll on smoothly to keep the rear tire hooked up</li>
+                            <li>Feather the clutch on slow, steep climbs</li>
+                        </ul>
+                    </li>
+                    <li>Getting over obstacles
+                        <ul>
+                            <li>Lift the front wheel just before the log or ledge</li>
+                            <li>Shift your weight forward as the rear wheel hits</li>
+                            <li>Stay loose and let the suspension work</li>
+                        </ul>
+                    </li>
+                    <li>Look ahead
+                        <ul>
+                            <li>Eyes up, on where you want to go</li>
+                            <li>Pick your line before you reach it</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p>
+                    Ready to try it? These are the same skills you need in
+                    <a href="app.html">Ridgeline Trials</a>: lean back to lift the front wheel, lean forward to
+                    land, and stay smooth on the throttle.
+                </p>
+            </div>
+
+            <!-- Interactive Tableau visualization -->
+            <div class="section-card" id="data">
+                <h2>Riding Safety by the Numbers</h2>
+                <p>
+                    Gear and good habits matter. This interactive dashboard from the National Safety Council shows
+                    U.S. motorcyclist deaths by state and year. Move the year slider or hover over a state to explore.
+                </p>
+                <div class="tableau-frame">
+                    <!-- Official Tableau Embedding API (v3) -->
+                    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+                    <tableau-viz id="tableauViz"
+                        src="https://public.tableau.com/views/2_3_6Motorcycles-2024data/Dashboard1"
+                        width="800" height="830"
+                        hide-tabs
+                        toolbar="bottom">
+                    </tableau-viz>
+                </div>
+                <p class="caption">
+                    Source: <a href="https://public.tableau.com/app/profile/nsc.injuryfacts/viz/2_3_6Motorcycles-2024data/Dashboard1" target="_blank" rel="noopener">NSC Injury Facts on Tableau Public</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- DIV 5: sidebar column -->
+        <div id="sidebar">
+            <h3>On This Page</h3>
+            <ul>
+                <li><a href="#bike">My Bike</a></li>
+                <li><a href="#skills">Trail Skills</a></li>
+                <li><a href="#data">Safety Data</a></li>
+            </ul>
+            <h3>Gear Checklist</h3>
+            <ul>
+                <li>Helmet and goggles</li>
+                <li>Boots and knee braces</li>
+                <li>Chest protector</li>
+                <li>Gloves</li>
+                <li>Hydration pack</li>
+            </ul>
+            <p><a class="cta-button" href="app.html">Play the Game</a></p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div id="site-footer">
+        <p>
+            <a href="index.html">Back to Brandon Bell's Professional Site</a> &middot;
+            <a href="app.html">Play Ridgeline Trials</a> &middot;
+            <a href="#hero">Back to Top</a>
+        </p>
+        <p>&copy; 2026 Brandon Bell</p>
+    </div>
+
+</body>
+</html>
